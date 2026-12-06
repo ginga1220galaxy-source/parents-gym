@@ -187,8 +187,8 @@
   <div class="card-title">🏋️ 今日のトレーニング</div>
   <label>名前</label>
   <select id="name">
-    <option value="父">父</option>
-    <option value="母">母</option>
+    <option value="ぱぱ">ぱぱ</option>
+    <option value="よっしー">よっしー</option>
     <option value="ぎん">ぎん</option>
   </select>
   <label>日付</label>
@@ -223,8 +223,8 @@
     <div>
       <label>人</label>
       <select id="graphName">
-        <option value="父">父</option>
-        <option value="母">母</option>
+        <option value="ぱぱ">ぱぱ</option>
+        <option value="よっしー">よっしー</option>
         <option value="ぎん">ぎん</option>
       </select>
     </div>
@@ -330,6 +330,16 @@ let calCursor = new Date();
 calCursor.setDate(1);
 
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function displayName(name) {
+  if (name === "父") return "ぱぱ";
+  if (name === "母") return "よっしー";
+  return name;
+}
+function nameAliases(name) {
+  if (name === "ぱぱ") return ["ぱぱ", "父"];
+  if (name === "よっしー") return ["よっしー", "母"];
+  return [name];
+}
 function todayLocal() {
   const d = new Date();
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -502,7 +512,7 @@ function renderFeed() {
     const time = e.start_time || e.end_time ? `${esc((e.start_time || "").slice(0,5))}〜${esc((e.end_time || "").slice(0,5))} ${durationText(e.start_time, e.end_time)}` : "";
     const entryComments = comments.filter(c => c.entry_id === e.id);
     return `<div class="card entry">
-      <div class="head"><span class="name">${esc(e.name)}</span><span>${esc(e.entry_date)}</span></div>
+      <div class="head"><span class="name">${esc(displayName(e.name))}</span><span>${esc(e.entry_date)}</span></div>
       ${time ? `<div class="row"><span class="tag">時間</span>${time}</div>` : ""}
       ${exerciseHtml(e.exercises)}
       ${e.memo ? `<div class="row"><span class="tag">メモ</span>${esc(e.memo)}</div>` : ""}
@@ -515,7 +525,7 @@ function renderFeed() {
         <button class="like" onclick="moveToTrash(${e.id})">🗑️ ゴミ箱へ</button>
       </div>
       <div class="comments">
-        ${entryComments.map(c => `<div class="comment"><span class="comment-name">${esc(c.name)}</span>${esc(c.body)}</div>`).join("")}
+        ${entryComments.map(c => `<div class="comment"><span class="comment-name">${esc(displayName(c.name))}</span>${esc(c.body)}</div>`).join("")}
         <div class="comment-form">
           <input id="comment-${e.id}" placeholder="コメントを書く">
           <button class="like" onclick="addComment(${e.id})">送る</button>
@@ -529,7 +539,7 @@ function renderTrash() {
   $("trashCard").style.display = list.length ? "block" : "none";
   $("trashCount").textContent = list.length;
   $("trash").innerHTML = list.map(e => `<div class="trash-entry">
-    <strong>${esc(e.name)}</strong> ${esc(e.entry_date)}
+    <strong>${esc(displayName(e.name))}</strong> ${esc(e.entry_date)}
     ${exerciseHtml(e.exercises)}
     <button class="like" onclick="restoreEntry(${e.id})">戻す</button>
     <button class="like danger" onclick="deleteForever(${e.id})">完全に削除</button>
@@ -541,7 +551,7 @@ function graphPoints() {
   const machine = $("graphMachine").value;
   const points = [];
   activeEntries()
-    .filter(e => e.name === name)
+    .filter(e => nameAliases(name).includes(e.name))
     .sort((a, b) => String(a.entry_date).localeCompare(String(b.entry_date)) || a.id - b.id)
     .forEach(e => {
       (Array.isArray(e.exercises) ? e.exercises : [])
@@ -745,8 +755,8 @@ $("post").addEventListener("click", async () => {
 });
 
 $("date").value = todayLocal();
-$("name").value = localStorage.getItem("pg_name") || "父";
-$("graphName").value = $("name").value === "ぎん" ? "父" : $("name").value;
+$("name").value = displayName(localStorage.getItem("pg_name") || "ぱぱ");
+$("graphName").value = $("name").value === "ぎん" ? "ぱぱ" : $("name").value;
 $("graphMachine").innerHTML = machineOptions("チェスト・プレス");
 addExerciseRow();
 renderCalendar();
