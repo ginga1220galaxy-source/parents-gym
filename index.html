@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>マッスル健康！父母ジム記録</title>
+<meta name="theme-color" content="#12284b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="マッスル健康">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Hiragino Sans", sans-serif;
+    color: #17233b;
+    margin: 0;
+    padding: 16px;
+    background-color: #12284b;
+    background-image:
+      repeating-linear-gradient(135deg, rgba(255,255,255,.06) 0 14px, transparent 14px 34px),
+      radial-gradient(circle at 15% 10%, rgba(255,213,79,.35), transparent 28%),
+      radial-gradient(circle at 88% 22%, rgba(255,82,82,.28), transparent 30%),
+      linear-gradient(160deg, #0d1d38, #173b6d 55%, #0b5f6b);
+    background-attachment: fixed;
+  }
+  h1 {
+    max-width: 560px;
+    margin: 4px auto 6px;
+    padding: 16px 12px;
+    font-size: clamp(28px, 8vw, 42px);
+    line-height: 1.1;
+    text-align: center;
+    color: #fff;
+    letter-spacing: .03em;
+    background: linear-gradient(90deg, #d32f2f, #ff7043 45%, #ffb300);
+    border: 4px solid #fff;
+    border-radius: 24px;
+    box-shadow: 0 7px 0 #071426, 0 16px 34px rgba(0,0,0,.35);
+    text-shadow: 3px 3px 0 rgba(7,20,38,.75);
+    transform: rotate(-1deg);
+  }
+  .subtitle { text-align: center; color: #ffe082; font-size: 18px; font-weight: 900; letter-spacing: .16em; text-shadow: 2px 2px 0 #071426; margin: 12px 0 2px; }
+  .card {
+    background: rgba(255,255,255,.97);
+    border: 4px solid #071426;
+    outline: 4px solid #ffb300;
+    border-radius: 24px;
+    padding: 18px;
+    margin: 18px auto;
+    max-width: 560px;
+    box-shadow: 8px 8px 0 rgba(7,20,38,.9), 0 18px 36px rgba(0,0,0,.28);
+  }
+  .card-title { font-size: 22px; font-weight: 900; color: #12284b; margin-bottom: 6px; }
+  label { display: block; font-size: 15px; color: #b71c1c; font-weight: 900; margin-top: 14px; }
+  input, select, textarea { width: 100%; font-size: 18px; padding: 12px; border: 3px solid #315a8c; border-radius: 14px; margin-top: 5px; background: #f4f9ff; color: #17233b; }
+  input:focus, select:focus, textarea:focus { outline: 4px solid rgba(255,179,0,.55); border-color: #d32f2f; }
+  textarea { min-height: 64px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .exercise-row { margin-top: 14px; padding: 14px; background: #fff8e1; border: 3px dashed #ff8f00; border-radius: 18px; }
+  .exercise-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 900; color: #6d4c00; }
+  .exercise-grid { display: grid; grid-template-columns: 1fr 92px 1fr; gap: 10px; align-items: end; }
+  .exercise-grid label { margin-top: 10px; }
+  .remove-row, .add-row, .like, .small-btn {
+    border: 3px solid #071426;
+    border-radius: 999px;
+    font-weight: 900;
+    box-shadow: 0 4px 0 #071426;
+    cursor: pointer;
+  }
+  .remove-row { background: #fff; color: #b71c1c; padding: 6px 12px; }
+  .add-row { width: 100%; margin-top: 14px; padding: 13px; font-size: 17px; background: linear-gradient(90deg, #1565c0, #00acc1); color: #fff; }
+  button.post {
+    width: 100%; margin-top: 18px; padding: 16px; font-size: 20px;
+    border: 4px solid #071426; border-radius: 999px;
+    background: linear-gradient(90deg, #d32f2f, #ff7043, #ffb300);
+    color: #fff; font-weight: 900; letter-spacing: .06em;
+    text-shadow: 2px 2px 0 rgba(7,20,38,.7);
+    box-shadow: 0 6px 0 #071426;
+  }
+  button.post:active, .add-row:active, .like:active { transform: translateY(3px); box-shadow: 0 2px 0 #071426; }
+  button.post:disabled { opacity: .55; }
+  #preview { width: 100%; border: 3px solid #ffb300; border-radius: 16px; margin-top: 10px; display: none; }
+  #praise { display: none; margin-top: 16px; padding: 14px; text-align: center; color: #fff; font-size: 19px; font-weight: 900; line-height: 1.6; background: linear-gradient(90deg, #12284b, #d32f2f, #ffb300); border: 3px dashed #fff; outline: 3px solid #071426; border-radius: 18px; text-shadow: 2px 2px 0 #071426; }
+  .entry .head { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; color: #607d9b; }
+  .entry .name { font-weight: 900; color: #d32f2f; font-size: 20px; }
+  .entry .row { margin-top: 8px; font-size: 17px; line-height: 1.6; }
+  .entry .tag { display: inline-block; color: #fff; background: #1565c0; border-radius: 999px; padding: 2px 9px; font-size: 13px; font-weight: 900; margin-right: 7px; }
+  .machine-list { margin: 10px 0 0; padding: 0; list-style: none; }
+  .machine-list li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 2px dashed #cfd8dc; font-size: 16px; line-height: 1.5; }
+  .machine-list strong { color: #12284b; }
+  .machine-value { white-space: nowrap; font-weight: 900; color: #b71c1c; }
+  .entry img { width: 100%; border: 3px solid #ffb300; border-radius: 16px; margin-top: 12px; }
+  .like { margin: 12px 6px 0 0; background: linear-gradient(180deg, #fff, #ffe082); color: #b71c1c; padding: 8px 15px; font-size: 16px; }
+  .comments { margin-top: 16px; border-top: 3px dashed #ffb300; padding-top: 10px; }
+  .comment { background: #e3f2fd; border: 2px solid #90caf9; border-radius: 14px; padding: 9px 11px; margin-top: 8px; font-size: 16px; line-height: 1.5; }
+  .comment-name { color: #b71c1c; font-weight: 900; margin-right: 7px; }
+  .comment-form { display: flex; gap: 8px; align-items: stretch; margin-top: 10px; }
+  .comment-form input { margin-top: 0; }
+  .comment-form button { white-space: nowrap; margin-top: 0; }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; }
+  .cal-head button { border: 3px solid #071426; background: #ffe082; border-radius: 999px; padding: 6px 14px; font-size: 18px; font-weight: 900; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 12px; text-align: center; }
+  .cal-grid div { padding: 8px 0; border-radius: 10px; font-weight: 800; }
+  .cal-grid .dow { color: #607d9b; font-size: 13px; }
+  .cal-grid .has { background: #fff3e0; outline: 3px solid #ffb300; cursor: pointer; }
+  .cal-grid .selected { background: #d32f2f; color: #fff; }
+  .chart-wrap { margin-top: 14px; background: #f7fbff; border: 3px solid #cfd8dc; border-radius: 18px; padding: 10px; overflow: hidden; }
+  .chart-wrap svg { width: 100%; height: auto; display: block; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; font-weight: 900; }
+  .legend .reps { color: #1565c0; }
+  .legend .weight { color: #d32f2f; }
+  .chart-summary { margin-top: 10px; font-size: 16px; line-height: 1.7; font-weight: 800; }
+  .empty { text-align: center; color: #607d9b; padding: 22px; font-weight: 800; line-height: 1.7; }
+  .trash-title { text-align: center; font-size: 20px; font-weight: 900; }
+  .trash-entry { border-top: 2px dashed #b0bec5; padding: 12px 0; }
+  .danger { color: #fff; background: linear-gradient(180deg, #616161, #212121); }
+  .adult-burst { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 9999; }
+  .adult-piece {
+    position: absolute;
+    bottom: -8vh;
+    opacity: 0;
+    animation-name: adultFloat;
+    animation-timing-function: ease-out;
+    animation-fill-mode: forwards;
+    filter: drop-shadow(0 3px 8px rgba(7,20,38,.28));
+  }
+  @keyframes adultFloat {
+    0% { transform: translateY(0) scale(.82); opacity: 0; }
+    18% { opacity: .92; }
+    100% { transform: translateY(-72vh) scale(1.05); opacity: 0; }
+  }
+  .adult-message {
+    position: absolute;
+    left: 50%;
+    top: 44%;
+    transform: translate(-50%, -50%);
+    padding: 13px 26px;
+    color: #fff;
+    background: rgba(18,40,75,.92);
+    border: 1px solid rgba(255,213,79,.9);
+    border-radius: 999px;
+    box-shadow: 0 14px 36px rgba(7,20,38,.35);
+    font-size: clamp(22px, 6vw, 34px);
+    font-weight: 700;
+    letter-spacing: .08em;
+    white-space: nowrap;
+    opacity: 0;
+    animation: adultMessage 2.6s ease-out forwards;
+  }
+  @keyframes adultMessage {
+    0% { opacity: 0; transform: translate(-50%, -38%) scale(.94); }
+    20% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    78% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -64%) scale(1); }
+  }
+  @media (max-width: 430px) {
+    body { padding: 12px; }
+    .card { padding: 15px; }
+    .exercise-grid { grid-template-columns: 1fr 82px; }
+    .exercise-grid .weight-field { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<h1>💪 マッスル健康！</h1>
+<div class="subtitle">父母ジム記録</div>
+
+<div class="card">
+  <div class="card-title">🏋️ 今日のトレーニング</div>
+  <label>名前</label>
+  <select id="name">
+    <option value="父">父</option>
+    <option value="母">母</option>
+    <option value="ぎん">ぎん</option>
+  </select>
+  <label>日付</label>
+  <input id="date" type="date">
+  <div class="grid2">
+    <div>
+      <label>開始時間</label>
+      <input id="startTime" type="time">
+    </div>
+    <div>
+      <label>終了時間</label>
+      <input id="endTime" type="time">
+    </div>
+  </div>
+
+  <label>使ったマシン</label>
+  <div id="exerciseRows"></div>
+  <button class="add-row" id="addExercise" type="button">＋ マシンを追加</button>
+
+  <label>メモ</label>
+  <textarea id="memo" placeholder="体調や感想など"></textarea>
+  <label>写真（任意）</label>
+  <input id="photo" type="file" accept="image/*">
+  <img id="preview" alt="">
+  <button class="post" id="post" type="button">記録する！</button>
+  <div id="praise"></div>
+</div>
+
+<div class="card">
+  <div class="card-title">📈 回数・重さグラフ</div>
+  <div class="grid2">
+    <div>
+      <label>人</label>
+      <select id="graphName">
+        <option value="父">父</option>
+        <option value="母">母</option>
+        <option value="ぎん">ぎん</option>
+      </select>
+    </div>
+    <div>
+      <label>マシン</label>
+      <select id="graphMachine"></select>
+    </div>
+  </div>
+  <div class="legend"><span class="reps">● 回数・時間</span><span class="weight">● 重さ（kg）</span></div>
+  <div class="chart-wrap" id="chart"></div>
+  <div class="chart-summary" id="chartSummary"></div>
+</div>
+
+<div class="card">
+  <div class="cal-head">
+    <button id="prevMonth" type="button">←</button>
+    <strong id="calTitle"></strong>
+    <button id="nextMonth" type="button">→</button>
+  </div>
+  <div class="cal-grid" id="calendar"></div>
+</div>
+
+<div id="feed"></div>
+<div class="card" id="trashCard" style="display:none">
+  <div class="trash-title">🗑️ ゴミ箱（<span id="trashCount">0</span>件）</div>
+  <div id="trash"></div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://bkenkqagtwkuimoygebs.supabase.co";
+const KEY = "sb_publishable_sOt6llCMJuUwlDXVB9T06w_-zuxqAOi";
+const H = { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json" };
+const $ = id => document.getElementById(id);
+
+const MACHINES = [
+  ["有酸素マシン", ["エキサイト・ライブ・ラン", "スキルミル", "エキサイト・ヴァリオ", "エキサイト・シンクロ", "エキサイト・ライブ・バイク", "エキサイト・リクライン", "エキサイト・クライム"]],
+  ["筋トレマシン", ["アーム・カール", "ショルダー・プレス", "チェスト・プレス", "デュアル・ペクトラル・リバース・フライ", "ラット・マシン", "ロー・ロウ", "ヴァーティカル・トラクション", "アブドミナル・クランチ", "ロータリー・トルソー", "レッグ・エクステンション", "レッグ・カール", "プローン・レッグ・カール", "シーテッド・レッグ・プレス"]],
+  ["フリーウェイト", ["マルチ・パワー", "オリンピック・パワー・ラック", "マルチ・ラック", "プルオーバー", "ヒップ・スラスト", "リニア・レッグ・プレス", "Vスクワット", "シーテッド・カーフ", "インクライン・ベンチ", "ディクライン・ベンチ", "オリンピック・スパイン・ベンチ", "スコット・ベンチ", "ダンベル", "アジャスタブル・ベンチ"]],
+  ["その他", ["デュアル・アジャスタブル・プーリー", "レッグ・レイズ・ディップ", "ローワー・バック・ベンチ", "クランチ・ベンチ"]]
+];
+const CARDIO = new Set(MACHINES[0][1]);
+const ALL_MACHINES = MACHINES.flatMap(group => group[1]);
+
+let entries = [];
+let comments = [];
+let selectedDate = null;
+let calCursor = new Date();
+calCursor.setDate(1);
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function todayLocal() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function machineOptions(selected) {
+  return MACHINES.map(([cat, names]) =>
+    `<optgroup label="${esc(cat)}">` + names.map(name =>
+      `<option value="${esc(name)}" ${name === selected ? "selected" : ""}>${esc(name)}</option>`
+    ).join("") + "</optgroup>"
+  ).join("");
+}
+function addExerciseRow(data = {}) {
+  const row = document.createElement("div");
+  row.className = "exercise-row";
+  const machine = data.machine || "チェスト・プレス";
+  row.innerHTML = `
+    <div class="exercise-head"><span>マシン</span><button class="remove-row" type="button">消す</button></div>
+    <select class="machine">${machineOptions(machine)}</select>
+    <div class="exercise-grid">
+      <div>
+        <label>回数・時間</label>
+        <input class="amount" type="number" min="0" step="0.1" inputmode="decimal" placeholder="例：10" value="${esc(data.amount ?? "")}">
+      </div>
+      <div>
+        <label>単位</label>
+        <select class="unit">
+          <option value="回">回</option>
+          <option value="分">分</option>
+          <option value="km">km</option>
+        </select>
+      </div>
+      <div class="weight-field">
+        <label>重さ（kg・ある場合）</label>
+        <input class="weight" type="number" min="0" step="0.5" inputmode="decimal" placeholder="例：20" value="${esc(data.weight ?? "")}">
+      </div>
+    </div>`;
+  const machineSelect = row.querySelector(".machine");
+  const unitSelect = row.querySelector(".unit");
+  const weightInput = row.querySelector(".weight");
+  unitSelect.value = data.unit || (CARDIO.has(machine) ? "分" : "回");
+  function syncMachine() {
+    const cardio = CARDIO.has(machineSelect.value);
+    if (!data.unit) unitSelect.value = cardio ? "分" : "回";
+    weightInput.disabled = cardio;
+    weightInput.placeholder = cardio ? "重さなし" : "例：20";
+    if (cardio) weightInput.value = "";
+  }
+  machineSelect.addEventListener("change", () => { data.unit = null; syncMachine(); });
+  row.querySelector(".remove-row").addEventListener("click", () => {
+    row.remove();
+    if (!$("exerciseRows").children.length) addExerciseRow();
+  });
+  $("exerciseRows").appendChild(row);
+  syncMachine();
+}
+function collectExercises() {
+  return [...document.querySelectorAll(".exercise-row")].map(row => ({
+    machine: row.querySelector(".machine").value,
+    amount: row.querySelector(".amount").value === "" ? null : Number(row.querySelector(".amount").value),
+    unit: row.querySelector(".unit").value,
+    weight: row.querySelector(".weight").value === "" ? null : Number(row.querySelector(".weight").value)
+  })).filter(x => x.machine && (x.amount !== null || x.weight !== null));
+}
+function durationText(start, end) {
+  if (!start || !end) return "";
+  const [sh, sm] = start.split(":").map(Number);
+  const [eh, em] = end.split(":").map(Number);
+  let mins = (eh * 60 + em) - (sh * 60 + sm);
+  if (mins < 0) mins += 24 * 60;
+  return `（${Math.floor(mins / 60) ? Math.floor(mins / 60) + "時間" : ""}${mins % 60}分）`;
+}
+function activeEntries() { return entries.filter(e => !e.deleted_at); }
+
+async function load() {
+  try {
+    const [entryRes, commentRes] = await Promise.all([
+      fetch(SUPABASE_URL + "/rest/v1/gym_entries?select=*&order=entry_date.desc,created_at.desc&limit=500", { headers: H }),
+      fetch(SUPABASE_URL + "/rest/v1/gym_comments?select=*&order=created_at.asc&limit=1000", { headers: H })
+    ]);
+    if (!entryRes.ok) throw new Error("gym_entries missing");
+    entries = await entryRes.json();
+    comments = commentRes.ok ? await commentRes.json() : [];
+    renderCalendar();
+    renderFeed();
+    renderTrash();
+    renderGraph();
+  } catch (err) {
+    $("feed").innerHTML = '<div class="card empty">まだ準備中です。<br>Supabaseの設定が終わると記録できるようになります。</div>';
+    $("chart").innerHTML = '<div class="empty">記録が入るとグラフが出ます💪</div>';
+  }
+}
+
+function renderCalendar() {
+  const y = calCursor.getFullYear(), m = calCursor.getMonth();
+  $("calTitle").textContent = `${y}年${m + 1}月`;
+  const firstDow = new Date(y, m, 1).getDay();
+  const days = new Date(y, m + 1, 0).getDate();
+  const marked = new Set(activeEntries().map(e => e.entry_date));
+  let html = ["日","月","火","水","木","金","土"].map(d => `<div class="dow">${d}</div>`).join("");
+  html += "<div></div>".repeat(firstDow);
+  for (let d = 1; d <= days; d++) {
+    const ds = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const cls = [marked.has(ds) ? "has" : "", selectedDate === ds ? "selected" : ""].join(" ");
+    html += `<div class="${cls}" ${marked.has(ds) ? `onclick="toggleDate('${ds}')"` : ""}>${d}${marked.has(ds) ? "💪" : ""}</div>`;
+  }
+  $("calendar").innerHTML = html;
+}
+function toggleDate(ds) {
+  selectedDate = selectedDate === ds ? null : ds;
+  renderCalendar();
+  renderFeed();
+}
+
+function exerciseHtml(exercises) {
+  if (!Array.isArray(exercises) || !exercises.length) return "";
+  return '<ul class="machine-list">' + exercises.map(x => {
+    const amount = x.amount !== null && x.amount !== undefined ? `${x.amount}${esc(x.unit || "回")}` : "";
+    const weight = x.weight !== null && x.weight !== undefined ? `${x.weight}kg` : "";
+    return `<li><strong>${esc(x.machine)}</strong><span class="machine-value">${[weight, amount].filter(Boolean).join(" × ")}</span></li>`;
+  }).join("") + "</ul>";
+}
+function renderFeed() {
+  let list = activeEntries();
+  if (selectedDate) list = list.filter(e => e.entry_date === selectedDate);
+  if (!list.length) {
+    $("feed").innerHTML = '<div class="card empty">まだ記録がありません。<br>最初のマッスル健康を記録しよう💪</div>';
+    return;
+  }
+  $("feed").innerHTML = list.map(e => {
+    const time = e.start_time || e.end_time ? `${esc((e.start_time || "").slice(0,5))}〜${esc((e.end_time || "").slice(0,5))} ${durationText(e.start_time, e.end_time)}` : "";
+    const entryComments = comments.filter(c => c.entry_id === e.id);
+    return `<div class="card entry">
+      <div class="head"><span class="name">${esc(e.name)}</span><span>${esc(e.entry_date)}</span></div>
+      ${time ? `<div class="row"><span class="tag">時間</span>${time}</div>` : ""}
+      ${exerciseHtml(e.exercises)}
+      ${e.memo ? `<div class="row"><span class="tag">メモ</span>${esc(e.memo)}</div>` : ""}
+      ${e.image_url ? `<img src="${esc(e.image_url)}" alt="">` : ""}
+      <div>
+        <button class="like" onclick="react(${e.id},'likes',${e.likes || 0})">♥ ${e.likes || 0}</button>
+        <button class="like" onclick="react(${e.id},'claps',${e.claps || 0})">👏 ${e.claps || 0}</button>
+        <button class="like" onclick="react(${e.id},'sad',${e.sad || 0})">😢 ${e.sad || 0}</button>
+        <button class="like" onclick="react(${e.id},'laugh',${e.laugh || 0})">🌟 偉い！ ${e.laugh || 0}</button>
+        <button class="like" onclick="moveToTrash(${e.id})">🗑️ ゴミ箱へ</button>
+      </div>
+      <div class="comments">
+        ${entryComments.map(c => `<div class="comment"><span class="comment-name">${esc(c.name)}</span>${esc(c.body)}</div>`).join("")}
+        <div class="comment-form">
+          <input id="comment-${e.id}" placeholder="コメントを書く">
+          <button class="like" onclick="addComment(${e.id})">送る</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+function renderTrash() {
+  const list = entries.filter(e => e.deleted_at);
+  $("trashCard").style.display = list.length ? "block" : "none";
+  $("trashCount").textContent = list.length;
+  $("trash").innerHTML = list.map(e => `<div class="trash-entry">
+    <strong>${esc(e.name)}</strong> ${esc(e.entry_date)}
+    ${exerciseHtml(e.exercises)}
+    <button class="like" onclick="restoreEntry(${e.id})">戻す</button>
+    <button class="like danger" onclick="deleteForever(${e.id})">完全に削除</button>
+  </div>`).join("");
+}
+
+function graphPoints() {
+  const name = $("graphName").value;
+  const machine = $("graphMachine").value;
+  const points = [];
+  activeEntries()
+    .filter(e => e.name === name)
+    .sort((a, b) => String(a.entry_date).localeCompare(String(b.entry_date)) || a.id - b.id)
+    .forEach(e => {
+      (Array.isArray(e.exercises) ? e.exercises : [])
+        .filter(x => x.machine === machine)
+        .forEach(x => points.push({ date: e.entry_date, amount: x.amount, unit: x.unit || "回", weight: x.weight }));
+    });
+  return points;
+}
+function seriesPath(points, key, xFor, yFor) {
+  const valid = points.map((p, i) => ({ p, i })).filter(({p}) => p[key] !== null && p[key] !== undefined);
+  if (!valid.length) return "";
+  return valid.map(({p, i}, idx) => `${idx ? "L" : "M"}${xFor(i).toFixed(1)},${yFor(p[key]).toFixed(1)}`).join(" ");
+}
+function renderGraph() {
+  const points = graphPoints();
+  if (!points.length) {
+    $("chart").innerHTML = '<div class="empty">このマシンの記録が入ると、<br>回数と重さのグラフが出ます💪</div>';
+    $("chartSummary").textContent = "";
+    return;
+  }
+  const W = 640, Hh = 340, left = 52, right = 28, top = 34, bottom = 58;
+  const plotW = W - left - right, plotH = Hh - top - bottom;
+  const xFor = i => points.length === 1 ? left + plotW / 2 : left + plotW * i / (points.length - 1);
+  function yMaker(key) {
+    const vals = points.map(p => p[key]).filter(v => v !== null && v !== undefined);
+    if (!vals.length) return () => top + plotH / 2;
+    let min = Math.min(...vals), max = Math.max(...vals);
+    if (min === max) { min = Math.max(0, min - 1); max += 1; }
+    const pad = (max - min) * .18;
+    min = Math.max(0, min - pad); max += pad;
+    return v => top + plotH * (1 - (v - min) / (max - min));
+  }
+  const yAmount = yMaker("amount");
+  const yWeight = yMaker("weight");
+  let svg = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="回数と重さのグラフ">`;
+  for (let i = 0; i <= 4; i++) {
+    const y = top + plotH * i / 4;
+    svg += `<line x1="${left}" y1="${y}" x2="${W - right}" y2="${y}" stroke="#cfd8dc" stroke-width="2" stroke-dasharray="6 6"/>`;
+  }
+  const amountPath = seriesPath(points, "amount", xFor, yAmount);
+  const weightPath = seriesPath(points, "weight", xFor, yWeight);
+  if (amountPath) svg += `<path d="${amountPath}" fill="none" stroke="#1565c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if (weightPath) svg += `<path d="${weightPath}" fill="none" stroke="#d32f2f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  points.forEach((p, i) => {
+    const x = xFor(i);
+    if (p.amount !== null && p.amount !== undefined) {
+      const y = yAmount(p.amount);
+      svg += `<circle cx="${x}" cy="${y}" r="9" fill="#1565c0" stroke="#fff" stroke-width="4"/><text x="${x}" y="${y - 16}" text-anchor="middle" font-size="21" font-weight="900" fill="#1565c0">${p.amount}${esc(p.unit)}</text>`;
+    }
+    if (p.weight !== null && p.weight !== undefined) {
+      const y = yWeight(p.weight);
+      svg += `<circle cx="${x}" cy="${y}" r="9" fill="#d32f2f" stroke="#fff" stroke-width="4"/><text x="${x}" y="${y + 30}" text-anchor="middle" font-size="21" font-weight="900" fill="#d32f2f">${p.weight}kg</text>`;
+    }
+    if (points.length <= 8 || i === 0 || i === points.length - 1) {
+      svg += `<text x="${x}" y="${Hh - 18}" text-anchor="middle" font-size="19" font-weight="800" fill="#455a64">${esc(String(p.date).slice(5).replace("-", "/"))}</text>`;
+    }
+  });
+  svg += "</svg>";
+  $("chart").innerHTML = svg;
+  const amounts = points.filter(p => p.amount !== null && p.amount !== undefined);
+  const weights = points.filter(p => p.weight !== null && p.weight !== undefined);
+  const latest = points[points.length - 1];
+  $("chartSummary").innerHTML =
+    `最新：${esc(latest.date)}` +
+    (latest.weight !== null && latest.weight !== undefined ? `　${latest.weight}kg` : "") +
+    (latest.amount !== null && latest.amount !== undefined ? ` × ${latest.amount}${esc(latest.unit)}` : "") +
+    (weights.length ? `<br>重さの最高：${Math.max(...weights.map(p => p.weight))}kg` : "") +
+    (amounts.length ? `<br>回数・時間の最高：${Math.max(...amounts.map(p => p.amount))}${esc(amounts[0].unit)}` : "");
+}
+
+function showAdultAction(field) {
+  const settings = {
+    likes: { symbols: ["♥", "♡", "♥"], message: "ありがとう", color: "#e91e63" },
+    claps: { symbols: ["👏", "✨", "👏"], message: "素晴らしい！", color: "#ffb300" },
+    laugh: { symbols: ["★", "✨", "🌟"], message: "偉い！", color: "#ffb300" },
+    sad: { symbols: ["💧", "♡", "💧"], message: "おつかれさま", color: "#64b5f6" }
+  };
+  const setting = settings[field];
+  if (!setting) return;
+  const burst = document.createElement("div");
+  burst.className = "adult-burst";
+  document.body.appendChild(burst);
+  for (let i = 0; i < 20; i++) {
+    const piece = document.createElement("span");
+    piece.className = "adult-piece";
+    piece.textContent = setting.symbols[i % setting.symbols.length];
+    piece.style.left = 6 + Math.random() * 88 + "vw";
+    piece.style.color = setting.color;
+    piece.style.fontSize = 22 + Math.random() * 24 + "px";
+    piece.style.animationDuration = 2.6 + Math.random() * 1.4 + "s";
+    piece.style.animationDelay = Math.random() * .55 + "s";
+    burst.appendChild(piece);
+  }
+  const message = document.createElement("div");
+  message.className = "adult-message";
+  message.textContent = setting.message;
+  burst.appendChild(message);
+  setTimeout(() => burst.remove(), 4600);
+}
+
+async function react(id, field, cur) {
+  showAdultAction(field);
+  const r = await fetch(SUPABASE_URL + "/rest/v1/gym_entries?id=eq." + id, {
+    method: "PATCH", headers: H, body: JSON.stringify({ [field]: cur + 1 })
+  });
+  if (!r.ok) { alert("リアクションできなかった…"); return; }
+  load();
+}
+async function addComment(entryId) {
+  const input = $("comment-" + entryId);
+  const body = input.value.trim();
+  if (!body) return;
+  const r = await fetch(SUPABASE_URL + "/rest/v1/gym_comments", {
+    method: "POST", headers: H,
+    body: JSON.stringify({ entry_id: entryId, name: $("name").value, body })
+  });
+  if (!r.ok) { alert("コメントできなかった…"); return; }
+  load();
+}
+async function moveToTrash(id) {
+  if (!confirm("この記録をゴミ箱へ移す？")) return;
+  const r = await fetch(SUPABASE_URL + "/rest/v1/gym_entries?id=eq." + id, {
+    method: "PATCH", headers: H, body: JSON.stringify({ deleted_at: new Date().toISOString() })
+  });
+  if (!r.ok) { alert("ゴミ箱へ移せなかった…"); return; }
+  load();
+}
+async function restoreEntry(id) {
+  const r = await fetch(SUPABASE_URL + "/rest/v1/gym_entries?id=eq." + id, {
+    method: "PATCH", headers: H, body: JSON.stringify({ deleted_at: null })
+  });
+  if (!r.ok) { alert("戻せなかった…"); return; }
+  load();
+}
+async function deleteForever(id) {
+  if (!confirm("完全に削除する？この操作は戻せないよ")) return;
+  const r = await fetch(SUPABASE_URL + "/rest/v1/gym_entries?id=eq." + id, { method: "DELETE", headers: H });
+  if (!r.ok) { alert("削除できなかった…"); return; }
+  load();
+}
+
+$("photo").addEventListener("change", () => {
+  const file = $("photo").files[0];
+  if (!file) { $("preview").style.display = "none"; return; }
+  $("preview").src = URL.createObjectURL(file);
+  $("preview").style.display = "block";
+});
+$("addExercise").addEventListener("click", () => addExerciseRow());
+$("prevMonth").addEventListener("click", () => { calCursor.setMonth(calCursor.getMonth() - 1); renderCalendar(); });
+$("nextMonth").addEventListener("click", () => { calCursor.setMonth(calCursor.getMonth() + 1); renderCalendar(); });
+$("graphName").addEventListener("change", renderGraph);
+$("graphMachine").addEventListener("change", renderGraph);
+$("name").addEventListener("change", () => localStorage.setItem("pg_name", $("name").value));
+
+$("post").addEventListener("click", async () => {
+  const exercises = collectExercises();
+  if (!exercises.length) { alert("マシンの回数・時間か重さを入れてね"); return; }
+  $("post").disabled = true;
+  try {
+    let imageUrl = null;
+    const file = $("photo").files[0];
+    if (file) {
+      const path = "gym-" + Date.now() + "-" + file.name.replace(/[^\w.\-]/g, "_");
+      const up = await fetch(SUPABASE_URL + "/storage/v1/object/photos/" + path, {
+        method: "POST",
+        headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": file.type || "application/octet-stream" },
+        body: file
+      });
+      if (!up.ok) throw new Error("upload failed");
+      imageUrl = SUPABASE_URL + "/storage/v1/object/public/photos/" + path;
+    }
+    const r = await fetch(SUPABASE_URL + "/rest/v1/gym_entries", {
+      method: "POST", headers: H,
+      body: JSON.stringify({
+        name: $("name").value,
+        entry_date: $("date").value || todayLocal(),
+        start_time: $("startTime").value || null,
+        end_time: $("endTime").value || null,
+        exercises,
+        memo: $("memo").value.trim() || null,
+        image_url: imageUrl
+      })
+    });
+    if (!r.ok) throw new Error("post failed");
+    $("memo").value = "";
+    $("photo").value = "";
+    $("preview").style.display = "none";
+    $("exerciseRows").innerHTML = "";
+    addExerciseRow();
+    const praise = ["マッスル健康！今日も最高💪", "筋肉が喜んでる！ナイス！🔥", "継続は力なり！えらい！🏋️", "健康貯金、また増えたね💪"];
+    $("praise").textContent = praise[Math.floor(Math.random() * praise.length)];
+    $("praise").style.display = "block";
+    await load();
+  } catch (err) {
+    alert("記録できなかった…Supabaseの設定を確認してね");
+  } finally {
+    $("post").disabled = false;
+  }
+});
+
+$("date").value = todayLocal();
+$("name").value = localStorage.getItem("pg_name") || "父";
+$("graphName").value = $("name").value === "ぎん" ? "父" : $("name").value;
+$("graphMachine").innerHTML = machineOptions("チェスト・プレス");
+addExerciseRow();
+renderCalendar();
+load();
+</script>
+</body>
+</html>
