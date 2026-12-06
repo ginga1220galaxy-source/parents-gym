@@ -854,7 +854,7 @@ function renderFeed() {
       ${e.memo ? `<div class="row"><span class="tag">メモ</span>${esc(e.memo)}</div>` : ""}
       ${e.image_url ? `<img src="${esc(e.image_url)}" alt="">` : ""}
       <div>
-        <button class="like" onclick="react(${e.id},'likes',${e.likes || 0})">♥ ${e.likes || 0}</button>
+        <button class="like" onclick="react(${e.id},'likes',${e.likes || 0})">💪 ナイスマッスル ${e.likes || 0}</button>
         <button class="like" onclick="react(${e.id},'claps',${e.claps || 0})">👏 ${e.claps || 0}</button>
         <button class="like" onclick="react(${e.id},'sad',${e.sad || 0})">😢 ${e.sad || 0}</button>
         <button class="like" onclick="react(${e.id},'laugh',${e.laugh || 0})">🌟 偉い！ ${e.laugh || 0}</button>
@@ -961,7 +961,7 @@ function renderGraph() {
 
 function showAdultAction(field) {
   const settings = {
-    likes: { symbols: ["♥", "♡", "♥"], message: "ありがとう", color: "#e91e63" },
+    likes: { symbols: ["💪", "🏋️", "💪", "🔥"], message: "ナイスマッスル！", color: "#d32f2f" },
     claps: { symbols: ["👏", "✨", "👏"], message: "素晴らしい！", color: "#ffb300" },
     laugh: { symbols: ["★", "✨", "🌟"], message: "偉い！", color: "#ffb300" },
     sad: { symbols: ["💧", "♡", "💧"], message: "おつかれさま", color: "#64b5f6" }
