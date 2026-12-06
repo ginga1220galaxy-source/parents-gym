@@ -158,6 +158,8 @@
   }
   .machine-photo { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; margin-top: 10px; border: 3px solid #071426; border-radius: 16px; background: #eceff1; }
   .photo-pick { width: 100%; margin-top: 10px; padding: 12px; border: 3px solid #071426; border-radius: 999px; background: linear-gradient(90deg, #1565c0, #00acc1); color: #fff; font-size: 17px; font-weight: 900; box-shadow: 0 4px 0 #071426; }
+  .machine-tip { margin-top: 10px; padding: 12px 14px; background: #e8f5e9; border: 2px solid #66bb6a; border-radius: 16px; color: #23402a; font-size: 16px; line-height: 1.65; font-weight: 700; }
+  .machine-tip strong { color: #1b5e20; }
   .photo-modal { position: fixed; inset: 0; z-index: 10000; display: none; background: rgba(7,20,38,.78); padding: 14px; }
   .photo-modal.open { display: block; }
   .photo-sheet { max-width: 620px; max-height: 100%; overflow-y: auto; margin: 0 auto; background: #fff; border: 4px solid #071426; outline: 4px solid #ffb300; border-radius: 24px; padding: 16px; }
@@ -349,6 +351,46 @@ const MACHINE_IMAGES = {
   "ローワー・バック・ベンチ": "https://www.alltimefitness.jp/machine/images/other/technogym/LowerBackBench.jpg",
   "クランチ・ベンチ": "https://www.alltimefitness.jp/machine/images/other/technogym/ChunchBench.jpg"
 };
+const MACHINE_TIPS = {
+  "エキサイト・ライブ・ラン": "背筋を伸ばして、会話できるくらいの速さから。手すりは軽く添える程度でOK。",
+  "スキルミル": "歩幅は小さめに、手すりを軽く持ってゆっくり。慣れるまでは速くしすぎない。",
+  "エキサイト・ヴァリオ": "膝とつま先を同じ向きに。上下の動きは小さめで、なめらかに。",
+  "エキサイト・シンクロ": "腕と脚のリズムを合わせて、背筋を伸ばして動く。",
+  "エキサイト・ライブ・バイク": "サドルは、ペダルを一番下にした時に膝が少し曲がる高さに。",
+  "エキサイト・リクライン": "背もたれに寄りかかって、膝を伸ばし切りすぎずに漕ぐ。",
+  "エキサイト・クライム": "手すりに頼りすぎず、一歩ずつゆっくり登る。",
+  "アーム・カール": "肘の位置を固定して、反動を使わずゆっくり曲げ伸ばし。",
+  "ショルダー・プレス": "肩をすくめず、肘を下げすぎない範囲で押し上げる。",
+  "チェスト・プレス": "肩甲骨を寄せて胸を張り、肩が前に出ないように押す。",
+  "デュアル・ペクトラル・リバース・フライ": "肘を少し曲げたまま、胸を開くようにゆっくり動かす。",
+  "ラット・マシン": "胸を張って肩を下げ、肘を脇へ引き寄せるイメージで。",
+  "ロー・ロウ": "背中を丸めず、肘を後ろへ引いて肩甲骨を寄せる。",
+  "ヴァーティカル・トラクション": "胸を張って肩を下げ、腕だけで引かないように。",
+  "アブドミナル・クランチ": "息を吐きながら、お腹を丸めるようにゆっくり。",
+  "ロータリー・トルソー": "骨盤を固定して、上半身だけをゆっくりひねる。",
+  "レッグ・エクステンション": "膝を伸ばし切る手前で止めて、ゆっくり戻す。",
+  "レッグ・カール": "膝の位置を機械に合わせて、反動を使わずに曲げる。",
+  "プローン・レッグ・カール": "腰を反らさず、お尻に力を入れてゆっくり曲げる。",
+  "シーテッド・レッグ・プレス": "膝とつま先を同じ向きに。膝を伸ばし切らない。",
+  "マルチ・パワー": "足の位置を安定させて、バーの動きに合わせてゆっくり。",
+  "オリンピック・パワー・ラック": "セーフティの高さを先に確認。重さよりフォーム優先。",
+  "マルチ・ラック": "セーフティを設定して、無理のない重さから。",
+  "プルオーバー": "肘を少し曲げたまま、背中を使うイメージで大きく動かす。",
+  "ヒップ・スラスト": "顎を少し引いて、かかとで押してお尻を締める。",
+  "リニア・レッグ・プレス": "膝が内側に入らないように、つま先と同じ向きで押す。",
+  "Vスクワット": "背中をパッドにつけて、膝とつま先を同じ向きに。",
+  "シーテッド・カーフ": "かかとをゆっくり上げ下げして、ふくらはぎを意識。",
+  "インクライン・ベンチ": "肩甲骨を寄せて、バーを胸の上部へゆっくり下ろす。",
+  "ディクライン・ベンチ": "肩甲骨を寄せて安定させ、無理のない重さで。",
+  "オリンピック・スパイン・ベンチ": "腰を反らさず、お尻と背中で体を支える。",
+  "スコット・ベンチ": "脇を固定して、肘を伸ばし切りすぎない。",
+  "ダンベル": "左右同じ動きで、反動を使わずゆっくり。",
+  "アジャスタブル・ベンチ": "使う前に角度と固定がしっかりしているか確認。",
+  "デュアル・アジャスタブル・プーリー": "体幹を固定して、ケーブルの向きに沿ってゆっくり。",
+  "レッグ・レイズ・ディップ": "反動を使わず、肩をすくめないようにゆっくり。",
+  "ローワー・バック・ベンチ": "腰だけで反らさず、お尻の力で体を起こす。",
+  "クランチ・ベンチ": "首を引っ張らず、息を吐きながらお腹を丸める。"
+};
 let currentPickerRow = null;
 
 let entries = [];
@@ -421,6 +463,7 @@ function addExerciseRow(data = {}) {
     <div class="exercise-head"><span>マシン</span><button class="remove-row" type="button">消す</button></div>
     <select class="machine">${machineOptions(machine)}</select>
     <img class="machine-photo" alt="">
+    <div class="machine-tip"></div>
     <button class="photo-pick" type="button">📷 写真から選ぶ</button>
     <div class="exercise-grid">
       <div>
@@ -448,6 +491,7 @@ function addExerciseRow(data = {}) {
     const photo = row.querySelector(".machine-photo");
     photo.src = MACHINE_IMAGES[machineSelect.value] || "";
     photo.alt = machineSelect.value;
+    row.querySelector(".machine-tip").innerHTML = "<strong>💡 やり方のコツ：</strong>" + esc(MACHINE_TIPS[machineSelect.value] || "無理のない重さで、ゆっくり動かそう。");
     const cardio = CARDIO.has(machineSelect.value);
     if (!data.unit) unitSelect.value = cardio ? "分" : "回";
     weightInput.disabled = cardio;
