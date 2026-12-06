@@ -214,6 +214,7 @@
   .notify-btn { width:100%; min-height:56px; margin-top:12px; border:3px solid #071426; border-radius:999px; background:#e3f2fd; color:#0d47a1; font-size:18px; font-weight:900; box-shadow:0 3px 0 #071426; }
   .notify-status { margin-top:8px; text-align:center; color:#455a64; font-size:15px; font-weight:800; line-height:1.5; }
   .toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:10001; width:min(92vw,520px); padding:16px 18px; border:3px solid #071426; border-radius:20px; background:#fff8e1; color:#263238; box-shadow:0 12px 34px rgba(0,0,0,.35); font-size:18px; line-height:1.55; font-weight:900; }
+  .comment-delete { float:right; min-height:42px; border:2px solid #b71c1c; border-radius:999px; background:#fff; color:#b71c1c; padding:6px 13px; font-size:15px; font-weight:900; }
 </style>
 </head>
 <body>
@@ -861,7 +862,7 @@ function renderFeed() {
         <button class="like" onclick="moveToTrash(${e.id})">🗑️ ゴミ箱へ</button>
       </div>
       <div class="comments">
-        ${entryComments.map(c => `<div class="comment"><span class="comment-name">${esc(displayName(c.name))}</span>${esc(c.body)}</div>`).join("")}
+        ${entryComments.map(c => `<div class="comment"><button class="comment-delete" onclick="deleteComment(${c.id})">削除</button><span class="comment-name">${esc(displayName(c.name))}</span>${esc(c.body)}</div>`).join("")}
         <div class="comment-form">
           <input id="comment-${e.id}" placeholder="コメントを書く">
           <button class="like" onclick="addComment(${e.id})">送る</button>
@@ -1005,6 +1006,12 @@ async function addComment(entryId) {
     body: JSON.stringify({ entry_id: entryId, name: $("name").value, body })
   });
   if (!r.ok) { alert("コメントできなかった…"); return; }
+  load();
+}
+async function deleteComment(id) {
+  if (!confirm("このコメントを削除する？")) return;
+  const r = await fetch(SUPABASE_URL + "/rest/v1/gym_comments?id=eq." + id, { method: "DELETE", headers: H });
+  if (!r.ok) { alert("コメントを削除できなかった…"); return; }
   load();
 }
 function editEntry(id) {
