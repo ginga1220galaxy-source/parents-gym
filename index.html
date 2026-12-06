@@ -171,6 +171,29 @@
   .photo-choice img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: #eceff1; }
   .photo-choice span { display: block; padding: 10px; font-size: 15px; line-height: 1.45; font-weight: 900; color: #17233b; }
   .photo-note { margin-top: 16px; color: #607d9b; font-size: 13px; line-height: 1.6; }
+  .copy-previous { width: 100%; margin-top: 12px; padding: 13px; border: 3px solid #071426; border-radius: 999px; background: linear-gradient(90deg, #ffb300, #ffd54f); color: #4e342e; font-size: 17px; font-weight: 900; box-shadow: 0 4px 0 #071426; }
+  .favorites { margin-top: 14px; }
+  .favorites-title { font-size: 15px; font-weight: 900; color: #b71c1c; }
+  .favorite-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .favorite-chip { border: 2px solid #071426; border-radius: 999px; background: #fff8e1; color: #4e342e; padding: 8px 13px; font-size: 15px; font-weight: 900; box-shadow: 0 3px 0 #071426; }
+  .best-message {
+    position: absolute;
+    left: 50%;
+    top: 44%;
+    width: min(92vw, 520px);
+    transform: translate(-50%, -50%);
+    padding: 20px 24px;
+    color: #fff;
+    background: rgba(18,40,75,.94);
+    border: 2px solid rgba(255,213,79,.95);
+    border-radius: 24px;
+    box-shadow: 0 18px 44px rgba(7,20,38,.4);
+    text-align: center;
+    opacity: 0;
+    animation: adultMessage 4.2s ease-out forwards;
+  }
+  .best-title { font-size: clamp(26px, 7vw, 40px); font-weight: 800; letter-spacing: .06em; }
+  .best-lines { margin-top: 10px; font-size: clamp(17px, 4.8vw, 22px); line-height: 1.7; font-weight: 700; }
   @media (max-width: 430px) {
     body { padding: 12px; }
     .card { padding: 15px; }
@@ -205,6 +228,11 @@
   </div>
 
   <label>使ったマシン</label>
+  <button class="copy-previous" id="copyPrevious" type="button">↻ 前回の記録をコピー</button>
+  <div class="favorites" id="favorites" style="display:none">
+    <div class="favorites-title">⭐ お気に入りマシン（よく使う機械）</div>
+    <div class="favorite-list" id="favoriteList"></div>
+  </div>
   <div id="exerciseRows"></div>
   <button class="add-row" id="addExercise" type="button">＋ マシンを追加</button>
 
@@ -452,6 +480,110 @@ function durationText(start, end) {
   return `（${Math.floor(mins / 60) ? Math.floor(mins / 60) + "時間" : ""}${mins % 60}分）`;
 }
 function activeEntries() { return entries.filter(e => !e.deleted_at); }
+function personEntries(name = $("name").value) {
+  const aliases = nameAliases(name);
+  return activeEntries()
+    .filter(e => aliases.includes(e.name))
+    .sort((a, b) => String(b.entry_date).localeCompare(String(a.entry_date)) || b.id - a.id);
+}
+function copyPrevious() {
+  const previous = personEntries()[0];
+  if (!previous || !Array.isArray(previous.exercises) || !previous.exercises.length) {
+    alert("前回の記録がまだありません");
+    return;
+  }
+  $("exerciseRows").innerHTML = "";
+  previous.exercises.forEach(x => addExerciseRow(x));
+  $("exerciseRows").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function renderFavorites() {
+  const counts = new Map();
+  const latest = new Map();
+  personEntries().slice().reverse().forEach(entry => {
+    (Array.isArray(entry.exercises) ? entry.exercises : []).forEach(x => {
+      counts.set(x.machine, (counts.get(x.machine) || 0) + 1);
+      latest.set(x.machine, x);
+    });
+  });
+  const favorites = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([machine]) => machine);
+  $("favorites").style.display = favorites.length ? "block" : "none";
+  $("favoriteList").innerHTML = favorites.map(machine =>
+    `<button class="favorite-chip" type="button" data-machine="${esc(machine)}">⭐ ${esc(machine)}</button>`
+  ).join("");
+  document.querySelectorAll(".favorite-chip").forEach(button => {
+    button.addEventListener("click", () => {
+      const data = latest.get(button.dataset.machine) || { machine: button.dataset.machine };
+      const rows = [...document.querySelectorAll(".exercise-row")];
+      const blankRow = rows.find(row => !row.querySelector(".amount").value && !row.querySelector(".weight").value);
+      if (blankRow && rows.length === 1) $("exerciseRows").innerHTML = "";
+      addExerciseRow(data);
+    });
+  });
+}
+function minutesBetween(start, end) {
+  if (!start || !end) return null;
+  const [sh, sm] = start.split(":").map(Number);
+  const [eh, em] = end.split(":").map(Number);
+  let mins = (eh * 60 + em) - (sh * 60 + sm);
+  if (mins < 0) mins += 24 * 60;
+  return mins;
+}
+function bestMessages(exercises, start, end) {
+  const previous = personEntries();
+  if (!previous.length) return [];
+  const messages = [];
+  const duration = minutesBetween(start, end);
+  const previousDurations = previous.map(e => minutesBetween(e.start_time, e.end_time)).filter(v => v !== null);
+  if (duration !== null && previousDurations.length && duration > Math.max(...previousDurations)) {
+    messages.push(`最長時間更新！ ${duration}分`);
+  }
+  const previousExercises = previous.flatMap(e => Array.isArray(e.exercises) ? e.exercises : []);
+  const knownMachines = new Set(previousExercises.map(x => x.machine));
+  exercises.forEach(x => {
+    if (!knownMachines.has(x.machine)) {
+      messages.push(`新しい機械に挑戦！ ${x.machine}`);
+      return;
+    }
+    const same = previousExercises.filter(p => p.machine === x.machine);
+    const previousWeights = same.map(p => p.weight).filter(v => v !== null && v !== undefined);
+    if (x.weight !== null && previousWeights.length && x.weight > Math.max(...previousWeights)) {
+      messages.push(`${x.machine} 重さベスト更新！ ${x.weight}kg`);
+    }
+    const previousAmounts = same
+      .filter(p => (p.unit || "回") === (x.unit || "回"))
+      .map(p => p.amount)
+      .filter(v => v !== null && v !== undefined);
+    if (x.amount !== null && previousAmounts.length && x.amount > Math.max(...previousAmounts)) {
+      messages.push(`${x.machine} ${x.unit || "回"}ベスト更新！ ${x.amount}${x.unit || "回"}`);
+    }
+  });
+  return [...new Set(messages)];
+}
+function showBestCelebration(messages) {
+  if (!messages.length) return;
+  const burst = document.createElement("div");
+  burst.className = "adult-burst";
+  document.body.appendChild(burst);
+  for (let i = 0; i < 30; i++) {
+    const piece = document.createElement("span");
+    piece.className = "adult-piece";
+    piece.textContent = ["★", "✨", "👏", "🌟"][i % 4];
+    piece.style.left = 4 + Math.random() * 92 + "vw";
+    piece.style.color = "#ffb300";
+    piece.style.fontSize = 24 + Math.random() * 28 + "px";
+    piece.style.animationDuration = 3 + Math.random() * 1.6 + "s";
+    piece.style.animationDelay = Math.random() * .6 + "s";
+    burst.appendChild(piece);
+  }
+  const box = document.createElement("div");
+  box.className = "best-message";
+  box.innerHTML = `<div class="best-title">🎉 ベスト更新！</div><div class="best-lines">${messages.map(esc).join("<br>")}</div>`;
+  burst.appendChild(box);
+  setTimeout(() => burst.remove(), 5200);
+}
 
 async function load() {
   try {
@@ -466,6 +598,7 @@ async function load() {
     renderFeed();
     renderTrash();
     renderGraph();
+    renderFavorites();
   } catch (err) {
     $("feed").innerHTML = '<div class="card empty">まだ準備中です。<br>Supabaseの設定が終わると記録できるようになります。</div>';
     $("chart").innerHTML = '<div class="empty">記録が入るとグラフが出ます💪</div>';
@@ -706,11 +839,16 @@ $("prevMonth").addEventListener("click", () => { calCursor.setMonth(calCursor.ge
 $("nextMonth").addEventListener("click", () => { calCursor.setMonth(calCursor.getMonth() + 1); renderCalendar(); });
 $("graphName").addEventListener("change", renderGraph);
 $("graphMachine").addEventListener("change", renderGraph);
-$("name").addEventListener("change", () => localStorage.setItem("pg_name", $("name").value));
+$("name").addEventListener("change", () => {
+  localStorage.setItem("pg_name", $("name").value);
+  renderFavorites();
+});
+$("copyPrevious").addEventListener("click", copyPrevious);
 
 $("post").addEventListener("click", async () => {
   const exercises = collectExercises();
   if (!exercises.length) { alert("マシンの回数・時間か重さを入れてね"); return; }
+  const celebrations = bestMessages(exercises, $("startTime").value, $("endTime").value);
   $("post").disabled = true;
   try {
     let imageUrl = null;
@@ -744,9 +882,12 @@ $("post").addEventListener("click", async () => {
     $("exerciseRows").innerHTML = "";
     addExerciseRow();
     const praise = ["マッスル健康！今日も最高💪", "筋肉が喜んでる！ナイス！🔥", "継続は力なり！えらい！🏋️", "健康貯金、また増えたね💪"];
-    $("praise").textContent = praise[Math.floor(Math.random() * praise.length)];
+    $("praise").textContent = celebrations.length
+      ? "🎉 " + celebrations.join("／")
+      : praise[Math.floor(Math.random() * praise.length)];
     $("praise").style.display = "block";
     await load();
+    showBestCelebration(celebrations);
   } catch (err) {
     alert("記録できなかった…Supabaseの設定を確認してね");
   } finally {
