@@ -53,9 +53,9 @@
     max-width: 560px;
     box-shadow: 8px 8px 0 rgba(7,20,38,.9), 0 18px 36px rgba(0,0,0,.28);
   }
-  .card-title { font-size: 22px; font-weight: 900; color: #12284b; margin-bottom: 6px; }
-  label { display: block; font-size: 15px; color: #b71c1c; font-weight: 900; margin-top: 14px; }
-  input, select, textarea { width: 100%; font-size: 18px; padding: 12px; border: 3px solid #315a8c; border-radius: 14px; margin-top: 5px; background: #f4f9ff; color: #17233b; }
+  .card-title { font-size: 25px; font-weight: 900; color: #12284b; margin-bottom: 6px; }
+  label { display: block; font-size: 18px; color: #b71c1c; font-weight: 900; margin-top: 14px; }
+  input, select, textarea { width: 100%; min-height: 56px; font-size: 20px; padding: 14px; border: 3px solid #315a8c; border-radius: 14px; margin-top: 5px; background: #f4f9ff; color: #17233b; }
   input:focus, select:focus, textarea:focus { outline: 4px solid rgba(255,179,0,.55); border-color: #d32f2f; }
   textarea { min-height: 64px; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -70,10 +70,10 @@
     box-shadow: 0 4px 0 #071426;
     cursor: pointer;
   }
-  .remove-row { background: #fff; color: #b71c1c; padding: 6px 12px; }
-  .add-row { width: 100%; margin-top: 14px; padding: 13px; font-size: 17px; background: linear-gradient(90deg, #1565c0, #00acc1); color: #fff; }
+  .remove-row { background: #fff; color: #b71c1c; min-height: 48px; padding: 10px 16px; font-size: 16px; }
+  .add-row { width: 100%; min-height: 58px; margin-top: 14px; padding: 15px; font-size: 19px; background: linear-gradient(90deg, #1565c0, #00acc1); color: #fff; }
   button.post {
-    width: 100%; margin-top: 18px; padding: 16px; font-size: 20px;
+    width: 100%; min-height: 66px; margin-top: 18px; padding: 18px; font-size: 22px;
     border: 4px solid #071426; border-radius: 999px;
     background: linear-gradient(90deg, #d32f2f, #ff7043, #ffb300);
     color: #fff; font-weight: 900; letter-spacing: .06em;
@@ -93,7 +93,7 @@
   .machine-list strong { color: #12284b; }
   .machine-value { white-space: nowrap; font-weight: 900; color: #b71c1c; }
   .entry img { width: 100%; border: 3px solid #ffb300; border-radius: 16px; margin-top: 12px; }
-  .like { margin: 12px 6px 0 0; background: linear-gradient(180deg, #fff, #ffe082); color: #b71c1c; padding: 8px 15px; font-size: 16px; }
+  .like { min-height: 50px; margin: 12px 6px 0 0; background: linear-gradient(180deg, #fff, #ffe082); color: #b71c1c; padding: 8px 15px; font-size: 16px; }
   .comments { margin-top: 16px; border-top: 3px dashed #ffb300; padding-top: 10px; }
   .comment { background: #e3f2fd; border: 2px solid #90caf9; border-radius: 14px; padding: 9px 11px; margin-top: 8px; font-size: 16px; line-height: 1.5; }
   .comment-name { color: #b71c1c; font-weight: 900; margin-right: 7px; }
@@ -157,7 +157,7 @@
     100% { opacity: 0; transform: translate(-50%, -64%) scale(1); }
   }
   .machine-photo { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; margin-top: 10px; border: 3px solid #071426; border-radius: 16px; background: #eceff1; }
-  .photo-pick { width: 100%; margin-top: 10px; padding: 12px; border: 3px solid #071426; border-radius: 999px; background: linear-gradient(90deg, #1565c0, #00acc1); color: #fff; font-size: 17px; font-weight: 900; box-shadow: 0 4px 0 #071426; }
+  .photo-pick { width: 100%; min-height: 56px; margin-top: 10px; padding: 14px; border: 3px solid #071426; border-radius: 999px; background: linear-gradient(90deg, #1565c0, #00acc1); color: #fff; font-size: 17px; font-weight: 900; box-shadow: 0 4px 0 #071426; }
   .machine-tip { margin-top: 10px; padding: 12px 14px; background: #e8f5e9; border: 2px solid #66bb6a; border-radius: 16px; color: #23402a; font-size: 16px; line-height: 1.65; font-weight: 700; }
   .machine-tip strong { color: #1b5e20; }
   .photo-modal { position: fixed; inset: 0; z-index: 10000; display: none; background: rgba(7,20,38,.78); padding: 14px; }
@@ -173,11 +173,11 @@
   .photo-choice img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: #eceff1; }
   .photo-choice span { display: block; padding: 10px; font-size: 15px; line-height: 1.45; font-weight: 900; color: #17233b; }
   .photo-note { margin-top: 16px; color: #607d9b; font-size: 13px; line-height: 1.6; }
-  .copy-previous { width: 100%; margin-top: 12px; padding: 13px; border: 3px solid #071426; border-radius: 999px; background: linear-gradient(90deg, #ffb300, #ffd54f); color: #4e342e; font-size: 17px; font-weight: 900; box-shadow: 0 4px 0 #071426; }
+  .copy-previous { width: 100%; min-height: 58px; margin-top: 12px; padding: 15px; border: 3px solid #071426; border-radius: 999px; background: linear-gradient(90deg, #ffb300, #ffd54f); color: #4e342e; font-size: 17px; font-weight: 900; box-shadow: 0 4px 0 #071426; }
   .favorites { margin-top: 14px; }
   .favorites-title { font-size: 15px; font-weight: 900; color: #b71c1c; }
   .favorite-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  .favorite-chip { border: 2px solid #071426; border-radius: 999px; background: #fff8e1; color: #4e342e; padding: 8px 13px; font-size: 15px; font-weight: 900; box-shadow: 0 3px 0 #071426; }
+  .favorite-chip { min-height: 50px; border: 2px solid #071426; border-radius: 999px; background: #fff8e1; color: #4e342e; padding: 8px 13px; font-size: 15px; font-weight: 900; box-shadow: 0 3px 0 #071426; }
   .best-message {
     position: absolute;
     left: 50%;
@@ -202,6 +202,15 @@
     .exercise-grid { grid-template-columns: 1fr 82px; }
     .exercise-grid .weight-field { grid-column: 1 / -1; }
   }
+  .guide { background:#eef7ff; border:2px solid #90caf9; border-radius:16px; padding:13px 15px; font-size:17px; line-height:1.65; font-weight:800; color:#24425f; }
+  .week-summary { margin-top:14px; background:#fff8e1; border:2px solid #ffb300; border-radius:16px; padding:13px 15px; font-size:18px; line-height:1.65; font-weight:900; color:#5d4037; }
+  .now-btn { width:100%; min-height:50px; margin-top:8px; border:3px solid #071426; border-radius:999px; background:#e3f2fd; color:#0d47a1; font-size:17px; font-weight:900; box-shadow:0 3px 0 #071426; }
+  .stepper { display:grid; grid-template-columns:52px 1fr 52px; gap:7px; align-items:center; margin-top:5px; }
+  .stepper input { margin-top:0; text-align:center; font-weight:900; }
+  .step-btn { min-height:56px; border:3px solid #071426; border-radius:16px; background:#ffe082; color:#4e342e; font-size:26px; font-weight:900; box-shadow:0 3px 0 #071426; }
+  .quick-list { display:flex; flex-wrap:wrap; gap:7px; margin-top:8px; }
+  .quick-chip { min-height:46px; border:2px solid #315a8c; border-radius:999px; background:#fff; color:#0d47a1; padding:8px 13px; font-size:16px; font-weight:900; }
+  .duplicate-row { width:100%; min-height:52px; margin-top:12px; border:3px solid #071426; border-radius:999px; background:#e8f5e9; color:#1b5e20; font-size:17px; font-weight:900; box-shadow:0 3px 0 #071426; }
 </style>
 </head>
 <body>
@@ -210,26 +219,30 @@
 
 <div class="card">
   <div class="card-title">🏋️ 今日のトレーニング</div>
-  <label>名前</label>
+  <div class="guide">上から順に選ぶだけです。分からないところは空欄でも大丈夫です。</div>
+  <div class="week-summary" id="weekSummary">今週のまとめを読み込み中…</div>
+  <label>1. 名前</label>
   <select id="name">
     <option value="ぱぱ">ぱぱ</option>
     <option value="よっしー">よっしー</option>
     <option value="ぎん">ぎん</option>
   </select>
-  <label>日付</label>
+  <label>2. 日付</label>
   <input id="date" type="date">
   <div class="grid2">
     <div>
-      <label>開始時間</label>
+      <label>始めた時間</label>
       <input id="startTime" type="time">
+      <button class="now-btn" id="startNow" type="button">今の時間にする</button>
     </div>
     <div>
-      <label>終了時間</label>
+      <label>終わった時間</label>
       <input id="endTime" type="time">
+      <button class="now-btn" id="endNow" type="button">今の時間にする</button>
     </div>
   </div>
 
-  <label>使ったマシン</label>
+  <label>3. 使ったマシン</label>
   <button class="copy-previous" id="copyPrevious" type="button">↻ 前回の記録をコピー</button>
   <div class="favorites" id="favorites" style="display:none">
     <div class="favorites-title">⭐ お気に入りマシン（よく使う機械）</div>
@@ -238,12 +251,13 @@
   <div id="exerciseRows"></div>
   <button class="add-row" id="addExercise" type="button">＋ マシンを追加</button>
 
-  <label>メモ</label>
+  <label>4. メモ（なくても大丈夫）</label>
   <textarea id="memo" placeholder="体調や感想など"></textarea>
-  <label>写真（任意）</label>
+  <label>写真（なくても大丈夫）</label>
   <input id="photo" type="file" accept="image/*">
   <img id="preview" alt="">
   <button class="post" id="post" type="button">記録する！</button>
+  <button class="now-btn" id="cancelEdit" type="button" style="display:none">修正をやめる</button>
   <div id="praise"></div>
 </div>
 
@@ -434,6 +448,8 @@ const MACHINE_GUIDES = {
 let currentPickerRow = null;
 
 let entries = [];
+let editingId = null;
+let editingImage = null;
 let comments = [];
 let selectedDate = null;
 let calCursor = new Date();
@@ -508,7 +524,8 @@ function addExerciseRow(data = {}) {
     <div class="exercise-grid">
       <div>
         <label>回数・時間</label>
-        <input class="amount" type="number" min="0" step="0.1" inputmode="decimal" placeholder="例：10" value="${esc(data.amount ?? "")}">
+        <div class="stepper"><button class="step-btn amount-minus" type="button">−</button><input class="amount" type="number" min="0" step="0.1" inputmode="decimal" placeholder="例：10" value="${esc(data.amount ?? "")}"><button class="step-btn amount-plus" type="button">＋</button></div>
+        <div class="quick-list amount-quick"></div>
       </div>
       <div>
         <label>単位</label>
@@ -520,9 +537,10 @@ function addExerciseRow(data = {}) {
       </div>
       <div class="weight-field">
         <label>重さ（kg・ある場合）</label>
-        <input class="weight" type="number" min="0" step="0.5" inputmode="decimal" placeholder="例：20" value="${esc(data.weight ?? "")}">
+        <div class="stepper"><button class="step-btn weight-minus" type="button">−</button><input class="weight" type="number" min="0" step="0.5" inputmode="decimal" placeholder="例：20" value="${esc(data.weight ?? "")}"><button class="step-btn weight-plus" type="button">＋</button></div>
       </div>
-    </div>`;
+    </div>
+    <button class="duplicate-row" type="button">↻ 同じマシンをもう1セット</button>`;
   const machineSelect = row.querySelector(".machine");
   const unitSelect = row.querySelector(".unit");
   const weightInput = row.querySelector(".weight");
@@ -547,8 +565,28 @@ function addExerciseRow(data = {}) {
     row.remove();
     if (!$("exerciseRows").children.length) addExerciseRow();
   });
+  const amountInput = row.querySelector(".amount");
+  function renderQuick() {
+    const values = unitSelect.value === "分" ? [5,10,15,20,30] : unitSelect.value === "km" ? [1,2,3,5] : [8,10,12,15,20];
+    row.querySelector(".amount-quick").innerHTML = values.map(v => `<button class="quick-chip" type="button" data-value="${v}">${v}${unitSelect.value}</button>`).join("");
+    row.querySelectorAll(".quick-chip").forEach(btn => btn.addEventListener("click", () => amountInput.value = btn.dataset.value));
+  }
+  function step(input, delta) {
+    if (input.disabled) return;
+    const next = Math.max(0, (Number(input.value) || 0) + delta);
+    input.value = Math.round(next * 10) / 10;
+  }
+  row.querySelector(".amount-minus").addEventListener("click", () => step(amountInput, unitSelect.value === "分" ? -5 : -1));
+  row.querySelector(".amount-plus").addEventListener("click", () => step(amountInput, unitSelect.value === "分" ? 5 : 1));
+  row.querySelector(".weight-minus").addEventListener("click", () => step(weightInput, -2.5));
+  row.querySelector(".weight-plus").addEventListener("click", () => step(weightInput, 2.5));
+  unitSelect.addEventListener("change", renderQuick);
+  row.querySelector(".duplicate-row").addEventListener("click", () => {
+    addExerciseRow({ machine: machineSelect.value, amount: amountInput.value, unit: unitSelect.value, weight: weightInput.value });
+  });
   $("exerciseRows").appendChild(row);
   syncMachine();
+  renderQuick();
 }
 function collectExercises() {
   return [...document.querySelectorAll(".exercise-row")].map(row => ({
@@ -582,6 +620,17 @@ function copyPrevious() {
   $("exerciseRows").innerHTML = "";
   previous.exercises.forEach(x => addExerciseRow(x));
   $("exerciseRows").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function renderWeekSummary() {
+  const now = new Date();
+  const day = (now.getDay() + 6) % 7;
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - day);
+  const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+  const fmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const list = personEntries().filter(e => e.entry_date >= fmt(monday) && e.entry_date <= fmt(sunday));
+  const minutes = list.reduce((sum,e) => sum + (minutesBetween(e.start_time,e.end_time) || 0), 0);
+  const machines = list.reduce((sum,e) => sum + (Array.isArray(e.exercises) ? e.exercises.length : 0), 0);
+  $("weekSummary").textContent = `今週の${$("name").value}：${list.length}回／${minutes}分／マシン${machines}種類`;
 }
 function renderFavorites() {
   const counts = new Map();
@@ -686,6 +735,7 @@ async function load() {
     renderTrash();
     renderGraph();
     renderFavorites();
+    renderWeekSummary();
   } catch (err) {
     $("feed").innerHTML = '<div class="card empty">まだ準備中です。<br>Supabaseの設定が終わると記録できるようになります。</div>';
     $("chart").innerHTML = '<div class="empty">記録が入るとグラフが出ます💪</div>';
@@ -742,6 +792,7 @@ function renderFeed() {
         <button class="like" onclick="react(${e.id},'claps',${e.claps || 0})">👏 ${e.claps || 0}</button>
         <button class="like" onclick="react(${e.id},'sad',${e.sad || 0})">😢 ${e.sad || 0}</button>
         <button class="like" onclick="react(${e.id},'laugh',${e.laugh || 0})">🌟 偉い！ ${e.laugh || 0}</button>
+        <button class="like" onclick="editEntry(${e.id})">✏️ 修正する</button>
         <button class="like" onclick="moveToTrash(${e.id})">🗑️ ゴミ箱へ</button>
       </div>
       <div class="comments">
@@ -891,6 +942,22 @@ async function addComment(entryId) {
   if (!r.ok) { alert("コメントできなかった…"); return; }
   load();
 }
+function editEntry(id) {
+  const e = entries.find(x => x.id === id);
+  if (!e) return;
+  editingId = id;
+  editingImage = e.image_url || null;
+  $("name").value = displayName(e.name);
+  $("date").value = e.entry_date || todayLocal();
+  $("startTime").value = e.start_time ? e.start_time.slice(0,5) : "";
+  $("endTime").value = e.end_time ? e.end_time.slice(0,5) : "";
+  $("exerciseRows").innerHTML = "";
+  (Array.isArray(e.exercises) && e.exercises.length ? e.exercises : [{}]).forEach(x => addExerciseRow(x));
+  $("memo").value = e.memo || "";
+  $("post").textContent = "修正を保存する！";
+  $("cancelEdit").style.display = "block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
 async function moveToTrash(id) {
   if (!confirm("この記録をゴミ箱へ移す？")) return;
   const r = await fetch(SUPABASE_URL + "/rest/v1/gym_entries?id=eq." + id, {
@@ -929,16 +996,28 @@ $("graphMachine").addEventListener("change", renderGraph);
 $("name").addEventListener("change", () => {
   localStorage.setItem("pg_name", $("name").value);
   renderFavorites();
+  renderWeekSummary();
 });
 $("copyPrevious").addEventListener("click", copyPrevious);
 
+function setNow(id) {
+  const now = new Date();
+  $(id).value = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+}
+$("startNow").addEventListener("click", () => setNow("startTime"));
+$("endNow").addEventListener("click", () => setNow("endTime"));
+$("cancelEdit").addEventListener("click", () => {
+  editingId = null; editingImage = null;
+  $("post").textContent = "記録する！";
+  $("cancelEdit").style.display = "none";
+});
 $("post").addEventListener("click", async () => {
   const exercises = collectExercises();
   if (!exercises.length) { alert("マシンの回数・時間か重さを入れてね"); return; }
   const celebrations = bestMessages(exercises, $("startTime").value, $("endTime").value);
   $("post").disabled = true;
   try {
-    let imageUrl = null;
+    let imageUrl = editingImage;
     const file = $("photo").files[0];
     if (file) {
       const path = "gym-" + Date.now() + "-" + file.name.replace(/[^\w.\-]/g, "_");
@@ -950,8 +1029,8 @@ $("post").addEventListener("click", async () => {
       if (!up.ok) throw new Error("upload failed");
       imageUrl = SUPABASE_URL + "/storage/v1/object/public/photos/" + path;
     }
-    const r = await fetch(SUPABASE_URL + "/rest/v1/gym_entries", {
-      method: "POST", headers: H,
+    const r = await fetch(SUPABASE_URL + "/rest/v1/gym_entries" + (editingId ? "?id=eq." + editingId : ""), {
+      method: editingId ? "PATCH" : "POST", headers: H,
       body: JSON.stringify({
         name: $("name").value,
         entry_date: $("date").value || todayLocal(),
@@ -968,6 +1047,10 @@ $("post").addEventListener("click", async () => {
     $("preview").style.display = "none";
     $("exerciseRows").innerHTML = "";
     addExerciseRow();
+    editingId = null;
+    editingImage = null;
+    $("post").textContent = "記録する！";
+    $("cancelEdit").style.display = "none";
     const praise = ["マッスル健康！今日も最高💪", "筋肉が喜んでる！ナイス！🔥", "継続は力なり！えらい！🏋️", "健康貯金、また増えたね💪"];
     $("praise").textContent = celebrations.length
       ? "🎉 " + celebrations.join("／")
