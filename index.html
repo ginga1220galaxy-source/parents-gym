@@ -211,6 +211,9 @@
   .quick-list { display:flex; flex-wrap:wrap; gap:7px; margin-top:8px; }
   .quick-chip { min-height:46px; border:2px solid #315a8c; border-radius:999px; background:#fff; color:#0d47a1; padding:8px 13px; font-size:16px; font-weight:900; }
   .duplicate-row { width:100%; min-height:52px; margin-top:12px; border:3px solid #071426; border-radius:999px; background:#e8f5e9; color:#1b5e20; font-size:17px; font-weight:900; box-shadow:0 3px 0 #071426; }
+  .notify-btn { width:100%; min-height:56px; margin-top:12px; border:3px solid #071426; border-radius:999px; background:#e3f2fd; color:#0d47a1; font-size:18px; font-weight:900; box-shadow:0 3px 0 #071426; }
+  .notify-status { margin-top:8px; text-align:center; color:#455a64; font-size:15px; font-weight:800; line-height:1.5; }
+  .toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:10001; width:min(92vw,520px); padding:16px 18px; border:3px solid #071426; border-radius:20px; background:#fff8e1; color:#263238; box-shadow:0 12px 34px rgba(0,0,0,.35); font-size:18px; line-height:1.55; font-weight:900; }
 </style>
 </head>
 <body>
@@ -221,6 +224,8 @@
   <div class="card-title">🏋️ 今日のトレーニング</div>
   <div class="guide">上から順に選ぶだけです。分からないところは空欄でも大丈夫です。</div>
   <div class="week-summary" id="weekSummary">今週のまとめを読み込み中…</div>
+  <button class="notify-btn" id="notifyBtn" type="button">🔔 コメント通知をオンにする</button>
+  <div class="notify-status" id="notifyStatus"></div>
   <label>1. 名前</label>
   <select id="name">
     <option value="ぱぱ">ぱぱ</option>
@@ -721,6 +726,66 @@ function showBestCelebration(messages) {
   setTimeout(() => burst.remove(), 5200);
 }
 
+let lastCommentId = Number(localStorage.getItem("pg_last_comment_id") || 0);
+function showToast(text) {
+  document.querySelector(".toast")?.remove();
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.textContent = text;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 8000);
+}
+async function showCommentNotification(comment) {
+  const text = `${displayName(comment.name)}さんからコメント：${comment.body}`;
+  showToast("💬 " + text);
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  try {
+    const registration = await navigator.serviceWorker?.ready;
+    if (registration) {
+      await registration.showNotification("マッスル健康！", { body: text, icon: "icon.svg", badge: "icon.svg", tag: "gym-comment-" + comment.id });
+    } else {
+      new Notification("マッスル健康！", { body: text, icon: "icon.svg" });
+    }
+  } catch (err) {}
+}
+async function checkNewComments(notify = true) {
+  try {
+    const r = await fetch(SUPABASE_URL + "/rest/v1/gym_comments?select=*&order=id.asc&limit=1000", { headers: H });
+    if (!r.ok) return;
+    const all = await r.json();
+    const maxId = all.length ? Math.max(...all.map(c => c.id)) : 0;
+    if (!lastCommentId) {
+      lastCommentId = maxId;
+      localStorage.setItem("pg_last_comment_id", String(lastCommentId));
+      return;
+    }
+    const fresh = all.filter(c => c.id > lastCommentId);
+    if (fresh.length) {
+      lastCommentId = Math.max(...fresh.map(c => c.id));
+      localStorage.setItem("pg_last_comment_id", String(lastCommentId));
+      if (notify) {
+        for (const comment of fresh) {
+          if (displayName(comment.name) !== $("name").value) await showCommentNotification(comment);
+        }
+        await load();
+      }
+    }
+  } catch (err) {}
+}
+function updateNotifyStatus() {
+  const status = $("notifyStatus");
+  if (!("Notification" in window)) {
+    status.textContent = "この端末では通知が使えません";
+    $("notifyBtn").disabled = true;
+  } else if (Notification.permission === "granted") {
+    status.textContent = "通知オン：アプリを開いている時に新しいコメントをお知らせします";
+    $("notifyBtn").textContent = "🔔 コメント通知オン";
+  } else if (Notification.permission === "denied") {
+    status.textContent = "通知がブロックされています。ブラウザの設定で許可してね";
+  } else {
+    status.textContent = "ボタンを押すと、コメントが来た時にお知らせします";
+  }
+}
 async function load() {
   try {
     const [entryRes, commentRes] = await Promise.all([
@@ -1071,7 +1136,16 @@ $("graphName").value = $("name").value === "ぎん" ? "ぱぱ" : $("name").value
 $("graphMachine").innerHTML = machineOptions("チェスト・プレス");
 addExerciseRow();
 renderCalendar();
-load();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+updateNotifyStatus();
+$("notifyBtn").addEventListener("click", async () => {
+  if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission();
+  updateNotifyStatus();
+  await checkNewComments(false);
+  showToast(Notification.permission === "granted" ? "🔔 コメント通知をオンにしたよ" : "通知の許可が必要だよ");
+});
+load().then(() => checkNewComments(false));
+setInterval(() => checkNewComments(true), 30000);
 </script>
 </body>
 </html>
