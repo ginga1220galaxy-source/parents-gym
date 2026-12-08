@@ -860,7 +860,7 @@ function renderFeed() {
       ${e.image_url ? `<img src="${esc(e.image_url)}" alt="">` : ""}
       <div>
         <button class="like" onclick="react(${e.id},'likes',${e.likes || 0})">💪 ナイスマッスル ${e.likes || 0}</button>
-        <button class="like" onclick="react(${e.id},'claps',${e.claps || 0})">👏 ${e.claps || 0}</button>
+        <button class="like" onclick="react(${e.id},'claps',${e.claps || 0})">パチパチ👏 ${e.claps || 0}</button>
         <button class="like" onclick="react(${e.id},'sad',${e.sad || 0})">お疲れ様✨ ${e.sad || 0}</button>
         <button class="like" onclick="react(${e.id},'laugh',${e.laugh || 0})">🌟 偉い！ ${e.laugh || 0}</button>
         <button class="like" onclick="editEntry(${e.id})">✏️ 修正する</button>
