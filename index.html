@@ -968,6 +968,14 @@ function showAdultAction(field) {
   };
   const setting = settings[field];
   if (!setting) return;
+  if (field === "likes" && "speechSynthesis" in window) {
+    speechSynthesis.cancel();
+    const voice = new SpeechSynthesisUtterance("ナイスマッスル！");
+    voice.lang = "ja-JP"; voice.pitch = 0.1; voice.rate = 0.82; voice.volume = 1;
+    const ja = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith("ja"));
+    if (ja) voice.voice = ja;
+    speechSynthesis.speak(voice);
+  }
   const burst = document.createElement("div");
   burst.className = "adult-burst";
   document.body.appendChild(burst);
