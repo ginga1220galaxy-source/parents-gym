@@ -1013,7 +1013,7 @@ function showAdultAction(field) {
   }
   const message = document.createElement("div");
   message.className = "adult-message";
-  message.textContent = musclePhrase;
+  message.textContent = ""; message.style.display="none";
   burst.appendChild(message);
   setTimeout(() => burst.remove(), 4600);
 }
