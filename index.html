@@ -259,6 +259,7 @@
   </div>
 
   <label>3. 使ったマシン</label>
+  <button class="copy-previous" id="dailySet" type="button">⭐ 毎日のセット（お気に入り全部）を追加</button>
   <button class="copy-previous" id="copyPrevious" type="button">↻ 前日と同じ器具を全部選ぶ</button>
   <div class="previous-machines" id="previousMachines" style="display:none">
     <div class="favorites-title" id="previousMachinesTitle">前日と同じ器具（タップで1つずつ追加）</div>
@@ -711,6 +712,30 @@ function copyPrevious() {
   $("exerciseRows").innerHTML = "";
   previous.exercises.forEach(x => addExerciseRow(x));
   $("exerciseRows").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function addDailySet() {
+  const favorites = manualFavorites();
+  if (!favorites.length) {
+    alert("お気に入りがまだありません。マシンを選んで「☆ お気に入りマシンに追加」を押して登録してね。");
+    return;
+  }
+  const rows = [...document.querySelectorAll(".exercise-row")];
+  const isBlankStart = rows.length === 1 && !rows[0].querySelector(".amount").value && !rows[0].querySelector(".weight").value;
+  if (isBlankStart) $("exerciseRows").innerHTML = "";
+  const existing = new Set([...document.querySelectorAll(".exercise-row .machine")].map(select => select.value));
+  let added = 0;
+  favorites.forEach(machine => {
+    if (existing.has(machine)) return;
+    const latest = latestExerciseFor(machine);
+    addExerciseRow(latest ? { machine, amount: latest.amount, unit: latest.unit, weight: latest.weight } : { machine });
+    added++;
+  });
+  if (!added) {
+    showToast("⭐ 毎日のセットはもう全部入ってるよ");
+    return;
+  }
+  showToast(`⭐ 毎日のセット ${added}台を追加したよ（回数・重さは前回どおり）`);
+  $("exerciseRows").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function renderWeekSummary() {
   const now = new Date();
@@ -1209,6 +1234,7 @@ $("name").addEventListener("change", () => {
 });
 $("date").addEventListener("change", renderPreviousMachines);
 $("copyPrevious").addEventListener("click", copyPrevious);
+$("dailySet").addEventListener("click", addDailySet);
 
 function setNow(id) {
   const now = new Date();
