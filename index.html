@@ -183,6 +183,11 @@
   .favorites-title { font-size: 15px; font-weight: 900; color: #b71c1c; }
   .favorite-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .favorite-chip { min-height: 50px; border: 2px solid #071426; border-radius: 999px; background: #fff8e1; color: #4e342e; padding: 8px 13px; font-size: 15px; font-weight: 900; box-shadow: 0 3px 0 #071426; }
+  .previous-machines { margin-top: 14px; }
+  .previous-chip { background: #e8f5e9; }
+  .favorite-toggle { width: 100%; min-height: 52px; margin-top: 10px; border: 3px solid #071426; border-radius: 999px; background: #fff8e1; color: #6d4c00; font-size: 16px; font-weight: 900; box-shadow: 0 3px 0 #071426; }
+  .favorite-toggle.is-favorite { background: #ffb300; color: #3e2723; }
+  .previous-default-note { margin-top: 6px; color: #607d9b; font-size: 13px; font-weight: 800; }
   .best-message {
     position: absolute;
     left: 50%;
@@ -254,9 +259,13 @@
   </div>
 
   <label>3. 使ったマシン</label>
-  <button class="copy-previous" id="copyPrevious" type="button">↻ 前回の記録をコピー</button>
+  <button class="copy-previous" id="copyPrevious" type="button">↻ 前日と同じ器具を全部選ぶ</button>
+  <div class="previous-machines" id="previousMachines" style="display:none">
+    <div class="favorites-title" id="previousMachinesTitle">前日と同じ器具（タップで1つずつ追加）</div>
+    <div class="favorite-list" id="previousMachineList"></div>
+  </div>
   <div class="favorites" id="favorites" style="display:none">
-    <div class="favorites-title">⭐ お気に入りマシン（よく使う機械）</div>
+    <div class="favorites-title">⭐ お気に入りマシン（タップで追加）</div>
     <div class="favorite-list" id="favoriteList"></div>
   </div>
   <div id="exerciseRows"></div>
@@ -522,6 +531,39 @@ function closePhotoPicker() {
   document.body.style.overflow = "";
   currentPickerRow = null;
 }
+function manualFavorites(name = $("name").value) {
+  try {
+    const list = JSON.parse(localStorage.getItem("pg_favorites_" + name) || "[]");
+    return Array.isArray(list) ? list.filter(m => ALL_MACHINES.includes(m)) : [];
+  } catch (err) { return []; }
+}
+function saveManualFavorites(list, name = $("name").value) {
+  localStorage.setItem("pg_favorites_" + name, JSON.stringify([...new Set(list)]));
+}
+function previousEntry() {
+  const targetDate = $("date").value || todayLocal();
+  return personEntries().find(entry =>
+    String(entry.entry_date) < targetDate &&
+    Array.isArray(entry.exercises) && entry.exercises.length
+  ) || null;
+}
+function latestExerciseFor(machine) {
+  for (const entry of personEntries()) {
+    const found = (Array.isArray(entry.exercises) ? entry.exercises : []).find(x => x.machine === machine);
+    if (found) return found;
+  }
+  return null;
+}
+function refreshFavoriteToggles() {
+  const favorites = manualFavorites();
+  document.querySelectorAll(".exercise-row").forEach(row => {
+    const button = row.querySelector(".favorite-toggle");
+    const machine = row.querySelector(".machine").value;
+    const isFavorite = favorites.includes(machine);
+    button.textContent = isFavorite ? "★ お気に入り済み（タップで外す）" : "☆ お気に入りマシンに追加";
+    button.classList.toggle("is-favorite", isFavorite);
+  });
+}
 function addExerciseRow(data = {}) {
   const row = document.createElement("div");
   row.className = "exercise-row";
@@ -532,6 +574,8 @@ function addExerciseRow(data = {}) {
     <img class="machine-photo" alt="">
     <div class="machine-tip"></div>
     <button class="photo-pick" type="button">📷 写真から選ぶ</button>
+    <button class="favorite-toggle" type="button">☆ お気に入りマシンに追加</button>
+    <div class="previous-default-note"></div>
     <div class="exercise-grid">
       <div>
         <label>回数・時間</label>
@@ -555,6 +599,7 @@ function addExerciseRow(data = {}) {
   const machineSelect = row.querySelector(".machine");
   const unitSelect = row.querySelector(".unit");
   const weightInput = row.querySelector(".weight");
+  const amountInput = row.querySelector(".amount");
   unitSelect.value = data.unit || (CARDIO.has(machine) ? "分" : "回");
   function syncMachine() {
     const photo = row.querySelector(".machine-photo");
@@ -570,15 +615,45 @@ function addExerciseRow(data = {}) {
     weightInput.placeholder = cardio ? "重さなし" : "例：20";
     if (cardio) weightInput.value = "";
   }
-  machineSelect.addEventListener("change", () => { data.unit = null; syncMachine(); });
+  function applyPreviousDefaults() {
+    const previous = latestExerciseFor(machineSelect.value);
+    const note = row.querySelector(".previous-default-note");
+    if (previous) {
+      amountInput.value = previous.amount ?? "";
+      data.unit = previous.unit || (CARDIO.has(machineSelect.value) ? "分" : "回");
+      weightInput.value = previous.weight ?? "";
+      note.textContent = "前回と同じ回数・重さを最初から入れてあります。違う時だけ直してね。";
+    } else {
+      amountInput.value = "";
+      data.unit = null;
+      weightInput.value = "";
+      note.textContent = "";
+    }
+    syncMachine();
+    renderQuick();
+    refreshFavoriteToggles();
+  }
+  machineSelect.addEventListener("change", applyPreviousDefaults);
+  row.querySelector(".favorite-toggle").addEventListener("click", () => {
+    const machine = machineSelect.value;
+    const favorites = manualFavorites();
+    if (favorites.includes(machine)) {
+      saveManualFavorites(favorites.filter(m => m !== machine));
+      showToast("⭐ " + machine + "をお気に入りから外したよ");
+    } else {
+      saveManualFavorites([...favorites, machine]);
+      showToast("⭐ " + machine + "をお気に入りに追加したよ");
+    }
+    renderFavorites();
+    refreshFavoriteToggles();
+  });
   row.querySelector(".photo-pick").addEventListener("click", () => openPhotoPicker(row));
   row.querySelector(".remove-row").addEventListener("click", () => {
     row.remove();
     if (!$("exerciseRows").children.length) addExerciseRow();
   });
-  const amountInput = row.querySelector(".amount");
   function renderQuick() {
-    const values = unitSelect.value === "分" ? [5,10,15,20,30] : unitSelect.value === "km" ? [1,2,3,5] : [8,10,12,15,20];
+    const values = unitSelect.value === "分" ? [5,10,15,20,30] : unitSelect.value === "km" ? [1,2,3,5] : [8,10,12,15,20,30,40,50,60];
     row.querySelector(".amount-quick").innerHTML = values.map(v => `<button class="quick-chip" type="button" data-value="${v}">${v}${unitSelect.value}</button>`).join("");
     row.querySelectorAll(".quick-chip").forEach(btn => btn.addEventListener("click", () => amountInput.value = btn.dataset.value));
   }
@@ -598,6 +673,7 @@ function addExerciseRow(data = {}) {
   $("exerciseRows").appendChild(row);
   syncMachine();
   renderQuick();
+  refreshFavoriteToggles();
 }
 function collectExercises() {
   return [...document.querySelectorAll(".exercise-row")].map(row => ({
@@ -623,7 +699,7 @@ function personEntries(name = $("name").value) {
     .sort((a, b) => String(b.entry_date).localeCompare(String(a.entry_date)) || b.id - a.id);
 }
 function copyPrevious() {
-  const previous = personEntries()[0];
+  const previous = previousEntry();
   if (!previous || !Array.isArray(previous.exercises) || !previous.exercises.length) {
     alert("前回の記録がまだありません");
     return;
@@ -643,6 +719,27 @@ function renderWeekSummary() {
   const machines = list.reduce((sum,e) => sum + (Array.isArray(e.exercises) ? e.exercises.length : 0), 0);
   $("weekSummary").textContent = `今週の${$("name").value}：${list.length}回／${minutes}分／マシン${machines}種類`;
 }
+function addMachineFromChip(data) {
+  const rows = [...document.querySelectorAll(".exercise-row")];
+  const blankRow = rows.find(row => !row.querySelector(".amount").value && !row.querySelector(".weight").value);
+  if (blankRow && rows.length === 1) $("exerciseRows").innerHTML = "";
+  addExerciseRow(data);
+}
+function renderPreviousMachines() {
+  const previous = previousEntry();
+  const box = $("previousMachines");
+  if (!previous) { box.style.display = "none"; return; }
+  const [, month, day] = String(previous.entry_date).split("-");
+  $("previousMachinesTitle").textContent = `前回（${Number(month)}/${Number(day)}）と同じ器具（タップで1つずつ追加・回数も前回どおり）`;
+  box.style.display = "block";
+  $("previousMachineList").innerHTML = previous.exercises.map((x, i) => {
+    const value = [x.weight !== null && x.weight !== undefined ? x.weight + "kg" : "", x.amount !== null && x.amount !== undefined ? x.amount + (x.unit || "回") : ""].filter(Boolean).join(" × ");
+    return `<button class="favorite-chip previous-chip" type="button" data-index="${i}">↻ ${esc(x.machine)}${value ? "（" + esc(value) + "）" : ""}</button>`;
+  }).join("");
+  document.querySelectorAll(".previous-chip").forEach(button => {
+    button.addEventListener("click", () => addMachineFromChip(previous.exercises[Number(button.dataset.index)]));
+  });
+}
 function renderFavorites() {
   const counts = new Map();
   const latest = new Map();
@@ -652,10 +749,12 @@ function renderFavorites() {
       latest.set(x.machine, x);
     });
   });
-  const favorites = [...counts.entries()]
+  const autoFavorites = [...counts.entries()]
     .sort((a, b) => b[1] - a[1])
     .slice(0, 6)
     .map(([machine]) => machine);
+  const manual = manualFavorites();
+  const favorites = [...new Set([...manual, ...autoFavorites])].slice(0, 10);
   $("favorites").style.display = favorites.length ? "block" : "none";
   $("favoriteList").innerHTML = favorites.map(machine =>
     `<button class="favorite-chip" type="button" data-machine="${esc(machine)}">⭐ ${esc(machine)}</button>`
@@ -663,10 +762,7 @@ function renderFavorites() {
   document.querySelectorAll(".favorite-chip").forEach(button => {
     button.addEventListener("click", () => {
       const data = latest.get(button.dataset.machine) || { machine: button.dataset.machine };
-      const rows = [...document.querySelectorAll(".exercise-row")];
-      const blankRow = rows.find(row => !row.querySelector(".amount").value && !row.querySelector(".weight").value);
-      if (blankRow && rows.length === 1) $("exerciseRows").innerHTML = "";
-      addExerciseRow(data);
+      addMachineFromChip(data);
     });
   });
 }
@@ -806,6 +902,8 @@ async function load() {
     renderTrash();
     renderGraph();
     renderFavorites();
+    renderPreviousMachines();
+    refreshFavoriteToggles();
     renderWeekSummary();
   } catch (err) {
     $("feed").innerHTML = '<div class="card empty">まだ準備中です。<br>Supabaseの設定が終わると記録できるようになります。</div>';
@@ -1097,8 +1195,11 @@ $("graphMachine").addEventListener("change", renderGraph);
 $("name").addEventListener("change", () => {
   localStorage.setItem("pg_name", $("name").value);
   renderFavorites();
+  renderPreviousMachines();
+  refreshFavoriteToggles();
   renderWeekSummary();
 });
+$("date").addEventListener("change", renderPreviousMachines);
 $("copyPrevious").addEventListener("click", copyPrevious);
 
 function setNow(id) {
