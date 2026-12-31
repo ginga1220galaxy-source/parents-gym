@@ -269,10 +269,6 @@
     <div class="favorites-title">⭐ お気に入りマシン（タップで追加）</div>
     <div class="favorite-list" id="favoriteList"></div>
   </div>
-  <div class="favorites" id="autoFavorites" style="display:none">
-    <div class="favorites-title">🔁 よく使うマシン（自動・タップで追加）</div>
-    <div class="favorite-list" id="autoFavoriteList"></div>
-  </div>
   <div id="exerciseRows"></div>
   <button class="add-row" id="addExercise" type="button">＋ マシンを追加</button>
 
@@ -714,9 +710,9 @@ function copyPrevious() {
   $("exerciseRows").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 function addDailySet() {
-  const favorites = manualFavorites();
+  const favorites = favoriteMachines();
   if (!favorites.length) {
-    alert("お気に入りがまだありません。マシンを選んで「☆ お気に入りマシンに追加」を押して登録してね。");
+    alert("お気に入りがまだありません。記録を付けると、よく使うマシンが自動でお気に入りになるよ。");
     return;
   }
   const rows = [...document.querySelectorAll(".exercise-row")];
@@ -769,30 +765,35 @@ function renderPreviousMachines() {
     button.addEventListener("click", () => addMachineFromChip(previous.exercises[Number(button.dataset.index)]));
   });
 }
-function renderFavorites() {
+// お気に入り = よく使うマシン（記録から自動）＋手動で登録したもの
+function favoriteMachines() {
   const counts = new Map();
-  const latest = new Map();
-  personEntries().slice().reverse().forEach(entry => {
+  personEntries().forEach(entry => {
     (Array.isArray(entry.exercises) ? entry.exercises : []).forEach(x => {
       counts.set(x.machine, (counts.get(x.machine) || 0) + 1);
-      latest.set(x.machine, x);
     });
   });
   const manual = manualFavorites();
-  const autoFavorites = [...counts.entries()]
+  const frequent = [...counts.entries()]
     .sort((a, b) => b[1] - a[1])
     .map(([machine]) => machine)
     .filter(machine => !manual.includes(machine))
-    .slice(0, 6);
-  $("favorites").style.display = manual.length ? "block" : "none";
-  $("favoriteList").innerHTML = manual.map(machine =>
+    .slice(0, 10);
+  return [...manual, ...frequent];
+}
+function renderFavorites() {
+  const latest = new Map();
+  personEntries().slice().reverse().forEach(entry => {
+    (Array.isArray(entry.exercises) ? entry.exercises : []).forEach(x => {
+      latest.set(x.machine, x);
+    });
+  });
+  const favorites = favoriteMachines();
+  $("favorites").style.display = favorites.length ? "block" : "none";
+  $("favoriteList").innerHTML = favorites.map(machine =>
     `<button class="favorite-chip" type="button" data-machine="${esc(machine)}">⭐ ${esc(machine)}</button>`
   ).join("");
-  $("autoFavorites").style.display = autoFavorites.length ? "block" : "none";
-  $("autoFavoriteList").innerHTML = autoFavorites.map(machine =>
-    `<button class="favorite-chip" type="button" data-machine="${esc(machine)}">🔁 ${esc(machine)}</button>`
-  ).join("");
-  document.querySelectorAll("#favoriteList .favorite-chip, #autoFavoriteList .favorite-chip").forEach(button => {
+  document.querySelectorAll("#favoriteList .favorite-chip").forEach(button => {
     button.addEventListener("click", () => {
       const data = latest.get(button.dataset.machine) || { machine: button.dataset.machine };
       addMachineFromChip(data);
